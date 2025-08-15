@@ -1,0 +1,2147 @@
+-- Decompiler will be improved VERY SOON!
+-- Decompiled with Konstant V2.1, a fast Luau decompiler made in Luau by plusgiant5 (https://discord.gg/brNTY8nX8t)
+-- Decompiled on 2025-08-15 09:28:47
+-- Luau version 6, Types version 3
+-- Time taken: 0.131489 seconds
+
+local module_upvr_7 = {}
+fps_mt = {
+	__index = module_upvr_7;
+} -- Setting global
+local CurrentCamera_upvr = game.Workspace.CurrentCamera
+local TweenService_upvr = game:GetService("TweenService")
+local CollectionService_upvr = game:GetService("CollectionService")
+local HapticService_upvr = game:GetService("HapticService")
+local RangedWeapons_upvr = game.ReplicatedStorage.RangedWeapons
+local var8_upvr
+if game.ReplicatedFirst.ServerInfo:GetAttribute("GameMode") ~= "Lobby" then
+	var8_upvr = false
+else
+	var8_upvr = true
+end
+local Remotes = game.ReplicatedStorage:WaitForChild("Remotes")
+local Reload_upvr = Remotes:WaitForChild("Reload")
+local ToggleAttachment_upvr = game.ReplicatedStorage.Remotes.ToggleAttachment
+local SoundServiceEvent_upvr = Remotes:WaitForChild("SoundServiceEvent")
+local ServerProjectile_upvr = game.ReplicatedStorage.Remotes.ServerProjectile
+local Modules = game.ReplicatedStorage:WaitForChild("Modules")
+local Input_upvr = require(game.ReplicatedStorage.Modules.Input)
+local module_upvr_4 = require(Modules:WaitForChild("CameraSystem"))
+local module_upvr_5 = require(Modules:WaitForChild("FunctionLibraryExtension"))
+local module_upvr_3 = require(script:WaitForChild("Melee"))
+local RaycastParams_new_result1_upvr = RaycastParams.new()
+RaycastParams_new_result1_upvr.FilterType = Enum.RaycastFilterType.Exclude
+RaycastParams_new_result1_upvr.CollisionGroup = "WeaponRay"
+RaycastParams_new_result1_upvr.IgnoreWater = true
+InvisibleDescentants = {
+	PointLight = true;
+	RopeConstraint = true;
+	SurfaceGui = true;
+	SpotLight = true;
+	ParticleEmitter = true;
+} -- Setting global
+local function _(arg1) -- Line 76, Named "CheckCancelTables"
+	local var23
+	for i = 1, #arg1.CancelTables do
+		if arg1.CancelTables[i].Visible == true then
+			var23 = false
+			return var23
+		end
+	end
+	return var23
+end
+local function _(arg1) -- Line 87, Named "isDurable"
+	if arg1.weapon.ItemProperties:GetAttribute("Durability") then
+		if arg1.weapon.ItemProperties:GetAttribute("Durability") <= 0 then
+			return false
+		end
+		return true
+	end
+	return true
+end
+local ViewModelClothing_upvr = game.ReplicatedStorage:WaitForChild("ViewModelClothing")
+local function viewModelClothes_upvr(arg1, arg2) -- Line 99, Named "viewModelClothes"
+	--[[ Upvalues[2]:
+		[1]: ViewModelClothing_upvr (readonly)
+		[2]: module_upvr_5 (readonly)
+	]]
+	local children_7 = arg2:GetChildren()
+	for i_2 = 1, #children_7 do
+		if children_7[i_2].ClassName == "Model" and children_7[i_2]:GetAttribute("ItemType") then
+			children_7[i_2]:Destroy()
+		end
+	end
+	local children_10_upvr = game.ReplicatedStorage.Players:FindFirstChild(arg1.player.Name).Clothing:GetChildren()
+	for i_3_upvr = 1, #children_10_upvr do
+		if children_10_upvr[i_3_upvr]:FindFirstChild("ItemProperties") and ViewModelClothing_upvr:FindFirstChild(children_10_upvr[i_3_upvr].Name) then
+			local clone_5_upvr = ViewModelClothing_upvr:FindFirstChild(children_10_upvr[i_3_upvr].Name):Clone()
+			local children_13 = clone_5_upvr:GetChildren()
+			for i_4 = 1, #children_13 do
+				if children_13[i_4]:IsA("BasePart") and children_13[i_4]:GetAttribute("WeldTo") then
+					local Weld_2 = Instance.new("Weld")
+					Weld_2.Part0 = arg2:FindFirstChild(children_13[i_4]:GetAttribute("WeldTo"))
+					Weld_2.Part1 = children_13[i_4]
+					Weld_2.C0 = children_13[i_4]:GetAttribute("offset")
+					Weld_2.Parent = Weld_2.Part1
+				end
+			end
+			if children_10_upvr[i_3_upvr].ItemProperties:GetAttribute("Skin") then
+				if children_10_upvr[i_3_upvr].ItemProperties:GetAttribute("Skin") ~= "" then
+					module_upvr_5:SkinItem(children_10_upvr[i_3_upvr], clone_5_upvr)
+				end
+			end
+			if children_10_upvr[i_3_upvr].ItemProperties:GetAttribute("Skin") then
+				arg1.Connections["SkinConnection"..children_10_upvr[i_3_upvr].Name] = children_10_upvr[i_3_upvr].ItemProperties:GetAttributeChangedSignal("Skin"):Connect(function() -- Line 138
+					--[[ Upvalues[4]:
+						[1]: module_upvr_5 (copied, readonly)
+						[2]: children_10_upvr (readonly)
+						[3]: i_3_upvr (readonly)
+						[4]: clone_5_upvr (readonly)
+					]]
+					module_upvr_5:SkinItem(children_10_upvr[i_3_upvr], clone_5_upvr)
+				end)
+			end
+			clone_5_upvr.Parent = arg2
+		end
+	end
+end
+local ViewModels_upvr = game.ReplicatedStorage:WaitForChild("ViewModels")
+local function viewModel_upvr(arg1) -- Line 149, Named "viewModel"
+	--[[ Upvalues[3]:
+		[1]: ViewModels_upvr (readonly)
+		[2]: module_upvr_5 (readonly)
+		[3]: viewModelClothes_upvr (readonly)
+	]]
+	local var55_upvw
+	if var55_upvw then
+		var55_upvw = nil
+		if ViewModels_upvr:FindFirstChild(arg1.weapon.Name) then
+			var55_upvw = ViewModels_upvr:FindFirstChild(arg1.weapon.Name):Clone()
+		else
+			var55_upvw = ViewModels_upvr.ViewModelR15:Clone()
+			local clone_6 = game.ReplicatedStorage.ItemsListModels:FindFirstChild(arg1.weapon.Name):Clone()
+			clone_6.Name = "Item"
+			clone_6.PrimaryPart.Sounds:Destroy()
+			clone_6.Parent = var55_upvw
+			local Motor6D_2 = Instance.new("Motor6D")
+			Motor6D_2.Part0 = var55_upvw.PrimaryPart
+			Motor6D_2.Part1 = clone_6.PrimaryPart
+			local OffsetFP_2 = arg1.weapon.ItemProperties:GetAttribute("OffsetFP")
+			if not OffsetFP_2 then
+				OffsetFP_2 = CFrame.new()
+			end
+			Motor6D_2.C0 = OffsetFP_2
+			local OffsetFP1 = arg1.weapon.ItemProperties:GetAttribute("OffsetFP1")
+			if not OffsetFP1 then
+				OffsetFP1 = CFrame.new()
+			end
+			Motor6D_2.C1 = OffsetFP1
+			Motor6D_2.Parent = var55_upvw.PrimaryPart
+			clone_6.Parent = var55_upvw
+		end
+		var55_upvw.Name = "ViewModel"
+		local descendants_3 = var55_upvw:GetDescendants()
+		for i_5 = 1, #descendants_3 do
+			if descendants_3[i_5]:IsA("BasePart") then
+				descendants_3[i_5].CollisionGroup = "ViewModel"
+				descendants_3[i_5].Massless = true
+				descendants_3[i_5].CanCollide = false
+				descendants_3[i_5].CanTouch = false
+				descendants_3[i_5].CanQuery = false
+				descendants_3[i_5].CastShadow = false
+				descendants_3[i_5]:SetAttribute("OriginalTransparency", descendants_3[i_5].Transparency)
+			end
+		end
+		var55_upvw:FindFirstChildOfClass("BodyColors").HeadColor3 = arg1.character:FindFirstChildOfClass("BodyColors").HeadColor3
+		var55_upvw:FindFirstChildOfClass("BodyColors").LeftArmColor3 = arg1.character:FindFirstChildOfClass("BodyColors").LeftArmColor3
+		var55_upvw:FindFirstChildOfClass("BodyColors").LeftLegColor3 = arg1.character:FindFirstChildOfClass("BodyColors").LeftLegColor3
+		var55_upvw:FindFirstChildOfClass("BodyColors").RightArmColor3 = arg1.character:FindFirstChildOfClass("BodyColors").RightArmColor3
+		var55_upvw:FindFirstChildOfClass("BodyColors").RightLegColor3 = arg1.character:FindFirstChildOfClass("BodyColors").RightLegColor3
+		var55_upvw:FindFirstChildOfClass("BodyColors").TorsoColor3 = arg1.character:FindFirstChildOfClass("BodyColors").TorsoColor3
+		var55_upvw.Clothing.ShirtTemplate = arg1.character.Shirt.ShirtTemplate
+		if arg1.weapon.ItemProperties:GetAttribute("Skin") then
+			if arg1.weapon.ItemProperties:GetAttribute("Skin") ~= "" then
+				module_upvr_5:SkinItem(arg1.weapon, var55_upvw.Item)
+			end
+		end
+		if arg1.weapon.ItemProperties:GetAttribute("Skin") then
+			arg1.Connections["SkinConnection"..arg1.weapon.Name] = arg1.weapon.ItemProperties:GetAttributeChangedSignal("Skin"):Connect(function() -- Line 205
+				--[[ Upvalues[3]:
+					[1]: module_upvr_5 (copied, readonly)
+					[2]: arg1 (readonly)
+					[3]: var55_upvw (read and write)
+				]]
+				module_upvr_5:SkinItem(arg1.weapon, var55_upvw.Item)
+			end)
+		end
+		viewModelClothes_upvr(arg1, var55_upvw)
+		var55_upvw:SetAttribute("Temp", true)
+		var55_upvw.Parent = workspace.Camera
+		return var55_upvw
+	end
+	return nil
+end
+local UpdateViewmodel_upvr = Remotes:WaitForChild("UpdateViewmodel")
+local function attachmentsCheck_upvr(arg1) -- Line 222, Named "attachmentsCheck"
+	--[[ Upvalues[4]:
+		[1]: module_upvr_5 (readonly)
+		[2]: CollectionService_upvr (readonly)
+		[3]: ToggleAttachment_upvr (readonly)
+		[4]: UpdateViewmodel_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	arg1.sight = nil
+	arg1.barrel = nil
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [25] 17. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [25] 17. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [66] 42. Error Block 115 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [66] 42. Error Block 115 end (CF ANALYSIS FAILED)
+end
+local function SwapMagazine_upvr(arg1, arg2, arg3) -- Line 467, Named "SwapMagazine"
+	--[[ Upvalues[1]:
+		[1]: module_upvr_5 (readonly)
+	]]
+	if arg2 ~= "" then
+		if not arg1.viewModel.Item.Attachments.Magazine:FindFirstChild(arg2) then
+			({}).Magazine = true
+			local clone = game.ReplicatedStorage.ItemsListModels:FindFirstChild(arg2):Clone()
+			clone.Parent = arg1.viewModel.Item.Attachments.Magazine
+			local descendants_4 = clone:GetDescendants()
+			for i_6 = 1, #descendants_4 do
+				if descendants_4[i_6]:IsA("BasePart") then
+					descendants_4[i_6].CollisionGroup = "ViewModel"
+					descendants_4[i_6].Massless = true
+					descendants_4[i_6].CanCollide = false
+					descendants_4[i_6].CanTouch = false
+					descendants_4[i_6].CanQuery = true
+					descendants_4[i_6]:SetAttribute("OriginalTransparency", descendants_4[i_6].Transparency)
+				end
+			end
+			local Weld = Instance.new("Weld", clone.PrimaryPart)
+			Weld.Name = "AttachmentWeld"
+			Weld.Part0 = arg1.viewModel.Item.Attachments.Magazine
+			Weld.Part1 = clone.PrimaryPart
+			for i_7, v in pairs(clone:GetDescendants()) do
+				if v:IsA("BasePart") then
+					v.CastShadow = false
+				end
+			end
+		end
+		if clone then
+			if arg3 then
+				local LoadedAmmo_2 = arg3.ItemProperties:GetAttribute("LoadedAmmo")
+				if clone:FindFirstChild("Bullet1") then
+					if 0 < LoadedAmmo_2 then
+						clone.Bullet1.Transparency = 0
+						local children_11 = arg3.ItemProperties.LoadedAmmo:GetChildren()
+						local SOME_10 = game.ReplicatedStorage.AmmoTypes:FindFirstChild(children_11[#children_11]:GetAttribute("AmmoType"))
+						if SOME_10:FindFirstChild("Ammo") then
+							if clone.Bullet1:FindFirstChild("SurfaceAppearance") then
+								clone.Bullet1:FindFirstChild("SurfaceAppearance"):Destroy()
+							end
+							SOME_10.Ammo.SurfaceAppearance:Clone().Parent = clone.Bullet1
+							-- KONSTANTWARNING: GOTO [219] #147
+						end
+					else
+						clone.Bullet1.Transparency = 1
+					end
+				end
+				if clone:FindFirstChild("Bullet2") then
+					if 1 < LoadedAmmo_2 then
+						clone.Bullet2.Transparency = 0
+					else
+						clone.Bullet2.Transparency = 1
+					end
+				end
+				if clone:FindFirstChild("AmmoBelt") then
+					for _, v_2 in pairs(clone.AmmoBelt:GetChildren()) do
+						i_7 = "Order"
+						local var89
+						if var89 then
+							v = "Order"
+							if LoadedAmmo_2 <= v_2:GetAttribute(v) then
+								var89 = 1
+							else
+								var89 = 0
+							end
+							i_7 = v_2:GetChildren()
+							for _, v_3 in pairs(i_7) do
+								v_3.Transparency = var89
+							end
+						end
+					end
+				end
+				if arg3.ItemProperties:GetAttribute("Skin") then
+					module_upvr_5:SkinItem(arg3, clone)
+				end
+			end
+		end
+	end
+end
+local function MagazineTypeCheck_upvr(arg1, arg2) -- Line 561, Named "MagazineTypeCheck"
+	--[[ Upvalues[1]:
+		[1]: SwapMagazine_upvr (readonly)
+	]]
+	-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+	if arg1.weapon:FindFirstChild("Attachments") and arg1.weapon.Attachments:FindFirstChild("Magazine") then
+		if arg1.weapon.Attachments.Magazine:FindFirstChildOfClass("StringValue") then
+			if arg2 then
+				local Name_2 = arg1.weapon.Attachments.Magazine:FindFirstChildOfClass("StringValue").Name
+				if Name_2 ~= "" then
+					SwapMagazine_upvr(arg1, Name_2)
+				end
+			end
+			return true
+		end
+		local children_18 = arg1.viewModel.Item.Attachments.Magazine:GetChildren()
+		for i_10 = 1, #children_18 do
+			children_18[i_10]:Destroy()
+			local _
+		end
+		return false
+	end
+end
+local function _(arg1) -- Line 586, Named "GunPartsCheck"
+	if arg1.weapon:FindFirstChild("Attachments") and arg1.weapon.Attachments:FindFirstChild("Magazine") and arg1.weapon.Attachments.Magazine:FindFirstChildOfClass("StringValue") and arg1.weapon.Attachments.Magazine:FindFirstChildOfClass("StringValue").Name ~= "" then
+		-- KONSTANTERROR: Expression was reused, decompilation is incorrect
+		local clone_3 = game.ReplicatedStorage.ItemsListModels:FindFirstChild(arg1.weapon.Attachments.Magazine:FindFirstChildOfClass("StringValue").Name):Clone()
+		clone_3.Parent = arg1.viewModel.Item.Attachments.Magazine
+		local descendants = clone_3:GetDescendants()
+		for i_11 = 1, #descendants do
+			if descendants[i_11]:IsA("BasePart") then
+				descendants[i_11].CollisionGroup = "ViewModel"
+				descendants[i_11].Massless = true
+				descendants[i_11].CanCollide = false
+				descendants[i_11].CanTouch = false
+				descendants[i_11].CanQuery = true
+				descendants[i_11]:SetAttribute("OriginalTransparency", descendants[i_11].Transparency)
+			end
+		end
+		local Weld_4 = Instance.new("Weld", clone_3.PrimaryPart)
+		Weld_4.Name = "AttachmentWeld"
+		Weld_4.Part0 = arg1.viewModel.Item.Attachments.Magazine
+		Weld_4.Part1 = clone_3.PrimaryPart
+	end
+end
+local function _(arg1, arg2, arg3) -- Line 621, Named "ejectCasing"
+	task.spawn(function() -- Line 623
+		--[[ Upvalues[2]:
+			[1]: arg1 (readonly)
+			[2]: arg3 (readonly)
+		]]
+		if arg1.settings.EjectionDelay then
+			wait(arg1.settings.EjectionDelay)
+		end
+		if arg1.viewModel == arg1.viewModel then
+			if arg1.viewModel.Parent then
+				local EjectionPort = arg1.viewModel.Item:FindFirstChild("EjectionPort")
+				if EjectionPort then
+					if arg3 then
+						local SOME = game.ReplicatedStorage.AmmoTypes:FindFirstChild(arg3)
+						if SOME:FindFirstChild("Casing") then
+							EjectionPort.Casing.Texture = SOME.Casing.Texture
+						end
+					end
+					EjectionPort.Casing:Emit(1)
+				end
+			end
+		end
+	end)
+end
+local Lighting_upvr = game.Lighting
+local function MovementSpeed_upvr(arg1) -- Line 645, Named "MovementSpeed"
+	--[[ Upvalues[3]:
+		[1]: module_upvr_5 (readonly)
+		[2]: Input_upvr (readonly)
+		[3]: Lighting_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	local var117
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [20] 14. Error Block 78 start (CF ANALYSIS FAILED)
+	var117 = arg1.character.HumanoidRootPart:GetAttribute("MovementModifier") + math.clamp(arg1.movementModifier, -10, 0)
+	if arg1.rs_Player.Status.GameplayVariables.Buffs:GetAttribute("SerumRed") then
+		var117 = var117 * 0.5 + 1
+	end
+	if arg1.sprinting == true and arg1.SprintStrafe < -0.35 and arg1.LegFracture:GetAttribute("Value") == 0 then
+		if arg1.humanoid:GetState() == Enum.HumanoidStateType.Swimming then
+			arg1:changeLean(0, true)
+			if arg1.stance ~= "Standing" then
+				arg1:changeStance("Standing", true)
+				-- KONSTANTWARNING: GOTO [126] #91
+			end
+		else
+			arg1:changeLean(0, true)
+		end
+		-- KONSTANTWARNING: GOTO [126] #91
+	end
+	-- KONSTANTERROR: [20] 14. Error Block 78 end (CF ANALYSIS FAILED)
+end
+local function _(arg1, arg2) -- Line 764, Named "CameraCollison"
+	--[[ Upvalues[2]:
+		[1]: RaycastParams_new_result1_upvr (readonly)
+		[2]: CurrentCamera_upvr (readonly)
+	]]
+	RaycastParams_new_result1_upvr.FilterDescendantsInstances = {CurrentCamera_upvr, arg1.character, workspace.NoCollision}
+	local Position_2 = CurrentCamera_upvr.CFrame.Position
+	local Position = CFrame.new(Position_2 + CurrentCamera_upvr.CFrame.RightVector * arg2.X + CurrentCamera_upvr.CFrame.UpVector * arg2.Y).Position
+	local Magnitude = (Position - Position_2).Magnitude
+	local workspace_Raycast_result1 = workspace:Raycast(Position_2, (Position - Position_2).Unit * Magnitude, RaycastParams_new_result1_upvr)
+	if workspace_Raycast_result1 then
+		return (arg2) * ((Position_2 - workspace_Raycast_result1.Position).Magnitude / Magnitude / 1.2)
+	end
+	return arg2
+end
+local function _(arg1, arg2, arg3) -- Line 785, Named "getBobbing"
+	return math.sin(arg1 * arg2) * arg3
+end
+local function WallCollision_upvr(arg1) -- Line 789, Named "WallCollision"
+	--[[ Upvalues[2]:
+		[1]: RaycastParams_new_result1_upvr (readonly)
+		[2]: CurrentCamera_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	local _ = arg1.ItemLength
+	RaycastParams_new_result1_upvr.FilterDescendantsInstances = {CurrentCamera_upvr, arg1.character, workspace.NoCollision}
+	local pairs_result1, pairs_result2_8, pairs_result3_18 = pairs({{
+		Up = -0.32;
+		Right = 0;
+	}, {
+		Up = 0.1;
+		Right = 0.32;
+	}, {
+		Up = 0.1;
+		Right = -0.32;
+	}})
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [114] 77. Error Block 7 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [114] 77. Error Block 7 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [47] 32. Error Block 11 start (CF ANALYSIS FAILED)
+	-- KONSTANTWARNING: Failed to evaluate expression, replaced with nil [114.11]
+	if nil then
+		-- KONSTANTERROR: Expression was reused, decompilation is incorrect
+		-- KONSTANTWARNING: Failed to evaluate expression, replaced with nil [114.13]
+		if 0 < nil then
+			-- KONSTANTWARNING: GOTO [114] #77
+		end
+	else
+	end
+	-- KONSTANTERROR: [47] 32. Error Block 11 end (CF ANALYSIS FAILED)
+end
+local function _(arg1, arg2, arg3, arg4) -- Line 842, Named "randomInRange"
+	local var133
+	if arg3 and 0.5 < math.random() then
+		var133 = -1
+	else
+		var133 = 1
+	end
+	return math.random(arg1, arg2) * var133 * arg4
+end
+local function _(arg1) -- Line 848, Named "aimCone"
+	local var134 = (-math.pi*2) * math.random()
+	return Vector2.new(arg1 * math.cos(var134), arg1 * math.sin(var134))
+end
+local function _(arg1, arg2) -- Line 858, Named "hapticRecoil"
+	--[[ Upvalues[1]:
+		[1]: HapticService_upvr (readonly)
+	]]
+	task.spawn(function() -- Line 859
+		--[[ Upvalues[3]:
+			[1]: arg2 (readonly)
+			[2]: HapticService_upvr (copied, readonly)
+			[3]: arg1 (readonly)
+		]]
+		HapticService_upvr:SetMotor(Enum.UserInputType.Gamepad1, Enum.VibrationMotor.Large, math.clamp((arg2.Y + arg2.X) * 10, 0.1, 1))
+		task.wait(0.15)
+		if arg1.MouseHeld == false or arg1.Bullets == 0 then
+			HapticService_upvr:SetMotor(Enum.UserInputType.Gamepad1, Enum.VibrationMotor.Large, 0)
+		end
+	end)
+end
+local function UseBullet_upvr(arg1) -- Line 871, Named "UseBullet"
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	local Bullets = arg1.Bullets
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [76] 51. Error Block 7 start (CF ANALYSIS FAILED)
+	do
+		return Bullets
+	end
+	-- KONSTANTERROR: [76] 51. Error Block 7 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [77] 52. Error Block 8 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [77] 52. Error Block 8 end (CF ANALYSIS FAILED)
+end
+local function UpdateBulletsList_upvr(arg1) -- Line 899, Named "UpdateBulletsList"
+	-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [98] 67. Error Block 26 start (CF ANALYSIS FAILED)
+	local children_3 = arg1.weapon.Attachments:GetChildren()
+	for i_12 = 1, #children_3 do
+		local class_StringValue_2 = children_3[i_12]:FindFirstChildOfClass("StringValue")
+		if class_StringValue_2 and class_StringValue_2.ItemProperties:FindFirstChild("Attachment") then
+			arg1.movementModifier += class_StringValue_2.ItemProperties.Attachment:GetAttribute("MovementModifer") or 0
+		end
+	end
+	do
+		return
+	end
+	-- KONSTANTERROR: [98] 67. Error Block 26 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [138] 96. Error Block 21 start (CF ANALYSIS FAILED)
+	arg1.Bullets = arg1.weapon.ItemProperties:GetAttribute("LoadedAmmo")
+	arg1.BulletsList = {}
+	local children_8 = arg1.weapon.ItemProperties.LoadedAmmo:GetChildren()
+	for i_13 = 1, #children_8 do
+		arg1.BulletsList[tonumber(children_8[i_13].Name)] = {
+			AmmoType = children_8[i_13]:GetAttribute("AmmoType");
+			Amount = children_8[i_13]:GetAttribute("Amount");
+		}
+		local _
+	end
+	-- KONSTANTERROR: [138] 96. Error Block 21 end (CF ANALYSIS FAILED)
+end
+local tbl = {}
+local module_upvr = require(script:WaitForChild("Bullet"))
+local function RangedWeaponDefault(arg1) -- Line 946
+	--[[ Upvalues[8]:
+		[1]: module_upvr_5 (readonly)
+		[2]: SoundServiceEvent_upvr (readonly)
+		[3]: RangedWeapons_upvr (readonly)
+		[4]: UseBullet_upvr (readonly)
+		[5]: module_upvr (readonly)
+		[6]: CurrentCamera_upvr (readonly)
+		[7]: HapticService_upvr (readonly)
+		[8]: Reload_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [5] 4. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [5] 4. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [12] 8. Error Block 3 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [12] 8. Error Block 3 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [27] 16. Error Block 207 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [27] 16. Error Block 207 end (CF ANALYSIS FAILED)
+end
+tbl.RangedWeaponDefault = RangedWeaponDefault
+local function MeleeWeaponDefault(arg1) -- Line 1126
+	--[[ Upvalues[3]:
+		[1]: module_upvr_5 (readonly)
+		[2]: SoundServiceEvent_upvr (readonly)
+		[3]: module_upvr_3 (readonly)
+	]]
+	-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+	local var162
+	local function INLINED_4() -- Internal function, doesn't exist in bytecode
+		var162 = arg1.clientAnimationTracks.Equip.IsPlaying
+		return var162
+	end
+	local function INLINED_5() -- Internal function, doesn't exist in bytecode
+		var162 = arg1.clientAnimationTracks.Equip.TimePosition
+		return arg1.clientAnimationTracks.Equip.Length * 0.8 < var162
+	end
+	local function INLINED_6() -- Internal function, doesn't exist in bytecode
+		var162 = arg1.useDebounce
+		return var162 == false
+	end
+	if not var162 or not INLINED_4() or INLINED_5() or INLINED_6() then
+		if arg1.weapon.ItemProperties:GetAttribute("Durability") then
+			if arg1.weapon.ItemProperties:GetAttribute("Durability") <= 0 then
+				var162 = false
+			else
+				var162 = true
+			end
+		else
+			var162 = true
+		end
+		if var162 then
+			var162 = arg1.Operational
+			if var162 then
+				var162 = true
+				arg1.useDebounce = var162
+				var162 = false
+				arg1.MouseHeld = var162
+				var162 = false
+				arg1.sprinting = var162
+				var162 = arg1.rs_Player.Status.GameplayVariables.Sprinting:SetAttribute
+				var162("Value", arg1.sprinting)
+				var162 = arg1.weapon
+				local Swing_upvr_2 = arg1.WeldedTool.ItemRoot.Sounds.Swing
+				if Swing_upvr_2:GetAttribute("Delay") then
+					task.delay(Swing_upvr_2:GetAttribute("Delay"), function() -- Line 1143
+						--[[ Upvalues[4]:
+							[1]: module_upvr_5 (copied, readonly)
+							[2]: Swing_upvr_2 (readonly)
+							[3]: arg1 (readonly)
+							[4]: SoundServiceEvent_upvr (copied, readonly)
+						]]
+						module_upvr_5:PlaySoundV2(Swing_upvr_2, nil, arg1.SoundsTemp)
+						SoundServiceEvent_upvr:FireServer(Swing_upvr_2)
+					end)
+				else
+					module_upvr_5:PlaySoundV2(Swing_upvr_2, nil, arg1.SoundsTemp)
+					SoundServiceEvent_upvr:FireServer(Swing_upvr_2)
+				end
+				local var165
+				if arg1.altUseCounter == 1 and arg1.clientAnimationTracks.UseAlt then
+					arg1.altUseCounter = 0
+					var165 = arg1.clientAnimationTracks.UseAlt
+					arg1.clientAnimationTracks.UseAlt:Play(0.08)
+					arg1.serverAnimationTracks.UseAlt:Play(0.08)
+					arg1.clientAnimationTracks.Use:Stop()
+					arg1.serverAnimationTracks.Use:Stop()
+					arg1.clientAnimationTracks.Stab:Stop()
+					arg1.serverAnimationTracks.Stab:Stop()
+				else
+					arg1.altUseCounter = 1
+					var165 = arg1.clientAnimationTracks.Use
+					arg1.clientAnimationTracks.Use:Play(0.08)
+					arg1.serverAnimationTracks.Use:Play(0.08)
+					arg1.clientAnimationTracks.UseAlt:Stop()
+					arg1.serverAnimationTracks.UseAlt:Stop()
+					arg1.clientAnimationTracks.Stab:Stop()
+					arg1.serverAnimationTracks.Stab:Stop()
+				end
+				local var167_upvw
+				var167_upvw = var165:GetMarkerReachedSignal("SwingEnd"):Connect(function() -- Line 1182
+					--[[ Upvalues[2]:
+						[1]: arg1 (readonly)
+						[2]: var167_upvw (read and write)
+					]]
+					arg1.useDebounce = false
+					if arg1.LeftMouseDown == true then
+						arg1.MouseHeld = true
+					end
+					var167_upvw:Disconnect()
+				end)
+				local var169_upvw
+				var169_upvw = var165:GetMarkerReachedSignal("HitScan"):Connect(function() -- Line 1193
+					--[[ Upvalues[3]:
+						[1]: module_upvr_3 (copied, readonly)
+						[2]: arg1 (readonly)
+						[3]: var169_upvw (read and write)
+					]]
+					local _, _ = module_upvr_3:StartSwing(arg1.weapon, arg1.WeldedTool, arg1.viewModel, "NormalAttack", arg1.SprintStrafe)
+					var169_upvw:Disconnect()
+				end)
+			end
+		end
+	end
+end
+tbl.MeleeWeaponDefault = MeleeWeaponDefault
+function tbl.MeleeWeaponThrowable(arg1) -- Line 1213
+	--[[ Upvalues[3]:
+		[1]: module_upvr_5 (readonly)
+		[2]: SoundServiceEvent_upvr (readonly)
+		[3]: CurrentCamera_upvr (readonly)
+	]]
+	if arg1.useDebounce == false then
+		if arg1.isAiming then
+			arg1.useDebounce = true
+			arg1.MouseHeld = false
+			arg1.clientAnimationTracks.AimingAnimation:Play()
+			arg1.serverAnimationTracks.Extra1Animation:Play()
+			module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.Throw, nil, arg1.SoundsTemp)
+			SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.Throw)
+			wait(0.07)
+			nil:FireServer(CurrentCamera_upvr.CFrame.Position + CurrentCamera_upvr.CFrame.LookVector * 1000)
+			wait(0.2)
+			arg1:unequip()
+			return
+		end
+		useTypes.MeleeWeaponDefault(arg1)
+	end
+end
+function tbl.LauncherDefault(arg1) -- Line 1236
+	--[[ Upvalues[6]:
+		[1]: var8_upvr (readonly)
+		[2]: UseBullet_upvr (readonly)
+		[3]: module_upvr_5 (readonly)
+		[4]: SoundServiceEvent_upvr (readonly)
+		[5]: ServerProjectile_upvr (readonly)
+		[6]: CurrentCamera_upvr (readonly)
+	]]
+	if var8_upvr then
+	elseif 0 < arg1.Bullets and (not arg1.clientAnimationTracks.Equip.IsPlaying or arg1.clientAnimationTracks.Equip.Length * 0.8 < arg1.clientAnimationTracks.Equip.TimePosition) then
+		arg1.MouseHeld = false
+		if arg1.clientAnimationTracks.Use then
+			arg1.clientAnimationTracks.Use:Play(0.1)
+		end
+		if arg1.serverAnimationTracks.Use then
+			arg1.serverAnimationTracks.Use:Play(0.1)
+		end
+		if arg1.clientAnimationTracks.Empty then
+			arg1.clientAnimationTracks.Empty:Play()
+		end
+		module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.FireSound, nil, arg1.SoundsTemp)
+		SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.FireSound)
+		ServerProjectile_upvr:FireServer(CurrentCamera_upvr.CFrame.LookVector, true)
+	end
+end
+local function GrenadeDefault(arg1) -- Line 1262
+	--[[ Upvalues[5]:
+		[1]: var8_upvr (readonly)
+		[2]: module_upvr_5 (readonly)
+		[3]: SoundServiceEvent_upvr (readonly)
+		[4]: ServerProjectile_upvr (readonly)
+		[5]: CurrentCamera_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [2] 3. Error Block 2 start (CF ANALYSIS FAILED)
+	do
+		return
+	end
+	-- KONSTANTERROR: [2] 3. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [3] 4. Error Block 3 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [3] 4. Error Block 3 end (CF ANALYSIS FAILED)
+end
+tbl.GrenadeDefault = GrenadeDefault
+function tbl.FlareDefault(arg1) -- Line 1323
+	--[[ Upvalues[5]:
+		[1]: var8_upvr (readonly)
+		[2]: module_upvr_5 (readonly)
+		[3]: SoundServiceEvent_upvr (readonly)
+		[4]: ServerProjectile_upvr (readonly)
+		[5]: CurrentCamera_upvr (readonly)
+	]]
+	if var8_upvr then
+	elseif arg1.useDebounce == false and (not arg1.clientAnimationTracks.Equip.IsPlaying or arg1.clientAnimationTracks.Equip.Length * 0.8 < arg1.clientAnimationTracks.Equip.TimePosition) then
+		arg1.useDebounce = true
+		arg1.MouseHeld = false
+		local weapon_3 = arg1.weapon
+		if arg1.clientAnimationTracks.Use then
+			arg1.clientAnimationTracks.Use:Play(0.05)
+		end
+		if arg1.serverAnimationTracks.Use then
+			arg1.serverAnimationTracks.Use:Play(0.05)
+		end
+		wait(arg1.settings.GrenadeThrowDelay)
+		if weapon_3 == arg1.weapon then
+			module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.Use, nil, arg1.SoundsTemp)
+			SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.Use)
+			ServerProjectile_upvr:FireServer(CurrentCamera_upvr.CFrame.LookVector, true)
+			wait(0.7)
+			if weapon_3 == arg1.weapon then
+				arg1:unequip(nil, true)
+			end
+		end
+	end
+end
+local module_upvr_10 = require(script:WaitForChild("Keys"))
+function tbl.KeyDefault(arg1) -- Line 1361
+	--[[ Upvalues[1]:
+		[1]: module_upvr_10 (readonly)
+	]]
+	if arg1.useDebounce == false then
+		arg1.useDebounce = true
+		arg1.MouseHeld = false
+		arg1.clientAnimationTracks.Use:Play(0.08)
+		arg1.serverAnimationTracks.Use:Play(0.08)
+		wait(0.6)
+		module_upvr_10:UseKey(arg1.weapon)
+		wait(1)
+		arg1.useDebounce = false
+	end
+end
+local Consume_upvr = Remotes:WaitForChild("Consume")
+function tbl.Consumable(arg1) -- Line 1381
+	--[[ Upvalues[3]:
+		[1]: module_upvr_5 (readonly)
+		[2]: SoundServiceEvent_upvr (readonly)
+		[3]: Consume_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [5] 4. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [5] 4. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [12] 8. Error Block 3 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [12] 8. Error Block 3 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [27] 16. Error Block 40 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [27] 16. Error Block 40 end (CF ANALYSIS FAILED)
+end
+useTypes = tbl -- Setting global
+useTypes2 = {
+	MeleeWeaponDefault = function(arg1) -- Line 1451, Named "MeleeWeaponDefault"
+		--[[ Upvalues[3]:
+			[1]: module_upvr_5 (readonly)
+			[2]: SoundServiceEvent_upvr (readonly)
+			[3]: module_upvr_3 (readonly)
+		]]
+		-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+		local var177
+		if arg1.useDebounce == false and (not arg1.clientAnimationTracks.Equip or not arg1.clientAnimationTracks.Equip.IsPlaying or arg1.clientAnimationTracks.Equip.Length * 0.8 < arg1.clientAnimationTracks.Equip.TimePosition) then
+			arg1.useDebounce = true
+			arg1.MouseHeld = false
+			arg1.sprinting = false
+			arg1.rs_Player.Status.GameplayVariables.Sprinting:SetAttribute("Value", arg1.sprinting)
+			if arg1.WeldedTool.ItemRoot.Sounds:FindFirstChild("SwingPower") then
+				local SwingPower_upvw = arg1.WeldedTool.ItemRoot.Sounds.SwingPower
+			end
+			if SwingPower_upvw:GetAttribute("Delay") then
+				task.delay(SwingPower_upvw:GetAttribute("Delay"), function() -- Line 1469
+					--[[ Upvalues[4]:
+						[1]: module_upvr_5 (copied, readonly)
+						[2]: SwingPower_upvw (read and write)
+						[3]: arg1 (readonly)
+						[4]: SoundServiceEvent_upvr (copied, readonly)
+					]]
+					module_upvr_5:PlaySoundV2(SwingPower_upvw, nil, arg1.SoundsTemp)
+					SoundServiceEvent_upvr:FireServer(SwingPower_upvw)
+				end)
+			else
+				module_upvr_5:PlaySoundV2(SwingPower_upvw, nil, arg1.SoundsTemp)
+				SoundServiceEvent_upvr:FireServer(SwingPower_upvw)
+			end
+			local Stab = arg1.clientAnimationTracks.Stab
+			arg1.clientAnimationTracks.Stab:Play(0)
+			arg1.serverAnimationTracks.Stab:Play(0)
+			arg1.clientAnimationTracks.Use:Stop()
+			arg1.clientAnimationTracks.UseAlt:Stop()
+			arg1.serverAnimationTracks.Use:Stop()
+			arg1.serverAnimationTracks.UseAlt:Stop()
+			local var182_upvw
+			var182_upvw = Stab:GetMarkerReachedSignal("SwingEnd"):Connect(function() -- Line 1488
+				--[[ Upvalues[2]:
+					[1]: arg1 (readonly)
+					[2]: var182_upvw (read and write)
+				]]
+				arg1.useDebounce = false
+				if arg1.LeftMouseDown == true then
+					arg1.MouseHeld = true
+				end
+				var182_upvw:Disconnect()
+			end)
+			local var184_upvw
+			var184_upvw = Stab:GetMarkerReachedSignal("HitScan"):Connect(function() -- Line 1499
+				--[[ Upvalues[3]:
+					[1]: module_upvr_3 (copied, readonly)
+					[2]: arg1 (readonly)
+					[3]: var184_upvw (read and write)
+				]]
+				local _, _ = module_upvr_3:StartSwing(arg1.weapon, arg1.WeldedTool, arg1.viewModel, "PowerAttack", arg1.SprintStrafe)
+				var184_upvw:Disconnect()
+			end)
+		end
+	end;
+	Lighter = function(arg1) -- Line 1519, Named "Lighter"
+		--[[ Upvalues[3]:
+			[1]: module_upvr_5 (readonly)
+			[2]: SoundServiceEvent_upvr (readonly)
+			[3]: ToggleAttachment_upvr (readonly)
+		]]
+		if arg1.useDebounce == false and (not arg1.clientAnimationTracks.Equip or not arg1.clientAnimationTracks.Equip.IsPlaying or arg1.clientAnimationTracks.Equip.Length * 0.8 < arg1.clientAnimationTracks.Equip.TimePosition) then
+			arg1.useDebounce = true
+			if arg1.WeldedTool.ItemRoot.Sounds:FindFirstChild("Toggle") then
+				module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.Toggle, nil, arg1.SoundsTemp)
+				SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.Toggle)
+			end
+			local weapon_2 = arg1.weapon
+			if weapon_2 == arg1.weapon then
+				local SOME_11_upvr = arg1.character:FindFirstChild(arg1.weapon.Name)
+				if SOME_11_upvr then
+					if SOME_11_upvr:GetAttribute("Active") then
+						arg1.serverAnimationTracks.Close:Play()
+						arg1.clientAnimationTracks.Close:Play()
+						arg1.serverAnimationTracks.Opened:Stop()
+						arg1.clientAnimationTracks.Opened:Stop()
+						coroutine.wrap(function() -- Line 1538
+							--[[ Upvalues[1]:
+								[1]: arg1 (readonly)
+							]]
+							wait(0.1)
+							if arg1.viewModel == arg1.viewModel then
+								arg1.viewModel.Item.Emitter.ParticleEmitter.Enabled = false
+								arg1.viewModel.Item.Emitter.PointLight.Enabled = false
+							end
+						end)()
+						if arg1.WeldedTool.ItemRoot.Sounds:FindFirstChild("Idle") then
+							arg1.WeldedTool.ItemRoot.Sounds.Idle:Stop()
+							SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.Idle)
+						end
+						task.spawn(function() -- Line 1552
+							--[[ Upvalues[1]:
+								[1]: ToggleAttachment_upvr (copied, readonly)
+							]]
+							ToggleAttachment_upvr:InvokeServer("Lighter", nil, false)
+						end)
+					else
+						arg1.serverAnimationTracks.Open:Play()
+						arg1.clientAnimationTracks.Open:Play()
+						arg1.serverAnimationTracks.Opened:Play()
+						arg1.clientAnimationTracks.Opened:Play()
+						coroutine.wrap(function() -- Line 1561
+							--[[ Upvalues[2]:
+								[1]: arg1 (readonly)
+								[2]: SOME_11_upvr (readonly)
+							]]
+							wait(0.35)
+							if arg1.viewModel == arg1.viewModel and SOME_11_upvr:GetAttribute("Active") then
+								arg1.viewModel.Item.Emitter.ParticleEmitter.Enabled = true
+								arg1.viewModel.Item.Emitter.PointLight.Enabled = true
+							end
+						end)()
+						if arg1.WeldedTool.ItemRoot.Sounds:FindFirstChild("Idle") then
+							arg1.WeldedTool.ItemRoot.Sounds.Idle:Play()
+							SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.Idle)
+						end
+						task.spawn(function() -- Line 1576
+							--[[ Upvalues[1]:
+								[1]: ToggleAttachment_upvr (copied, readonly)
+							]]
+							ToggleAttachment_upvr:InvokeServer("Lighter", nil, true)
+						end)
+					end
+				end
+			end
+			SOME_11_upvr = wait
+			SOME_11_upvr(0.7)
+			SOME_11_upvr = arg1.weapon
+			if weapon_2 == SOME_11_upvr then
+				SOME_11_upvr = false
+				arg1.useDebounce = SOME_11_upvr
+			end
+		end
+	end;
+	GrenadeDefault = function(arg1) -- Line 1590, Named "GrenadeDefault"
+		--[[ Upvalues[4]:
+			[1]: module_upvr_5 (readonly)
+			[2]: SoundServiceEvent_upvr (readonly)
+			[3]: ServerProjectile_upvr (readonly)
+			[4]: CurrentCamera_upvr (readonly)
+		]]
+		-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [11] 7. Error Block 3 start (CF ANALYSIS FAILED)
+		local TimePosition = arg1.clientAnimationTracks.Equip.TimePosition
+		-- KONSTANTERROR: [11] 7. Error Block 3 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [206] 126. Error Block 23 start (CF ANALYSIS FAILED)
+		wait(0.35)
+		-- KONSTANTERROR: [206] 126. Error Block 23 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [218] 134. Error Block 25 start (CF ANALYSIS FAILED)
+		wait(0.1)
+		arg1:unequip()
+		-- KONSTANTERROR: [218] 134. Error Block 25 end (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [225] 139. Error Block 26 start (CF ANALYSIS FAILED)
+		-- KONSTANTERROR: [225] 139. Error Block 26 end (CF ANALYSIS FAILED)
+	end;
+} -- Setting global
+local tbl_4_upvr = {
+	RangedWeaponDefault = function(arg1) -- Line 1649, Named "RangedWeaponDefault"
+		--[[ Upvalues[2]:
+			[1]: module_upvr_4 (readonly)
+			[2]: CurrentCamera_upvr (readonly)
+		]]
+		if arg1.useDebounce == true and arg1.FireModes[arg1.FireModeIndex] == "Bolt Action" and not arg1.clientAnimationTracks.Bolt.IsPlaying then
+			module_upvr_4:SetZoomTarget(1, arg1.Scope, 0.1)
+			arg1:ambientBoostUpdate(0, Color3.new(1, 1, 1), 0.1)
+			arg1:thermalVisionUpdate(0, Color3.new(1, 1, 1), 0.1)
+			if arg1.Scope then
+				arg1:aim(false)
+			end
+			if arg1.clientAnimationTracks.Use.IsPlaying then
+				wait((arg1.clientAnimationTracks.Use.Length - arg1.clientAnimationTracks.Use.TimePosition) / 1.4)
+			end
+			if arg1.useDebounce == true and not arg1.clientAnimationTracks.Bolt.IsPlaying then
+				if arg1.clientAnimationTracks.Bolt then
+					arg1.clientAnimationTracks.Bolt:Play()
+				end
+				if arg1.serverAnimationTracks.Bolt then
+					arg1.serverAnimationTracks.Bolt:Play()
+				end
+				wait(arg1.settings.CycleTiming[1])
+				local var202_upvr
+				task.spawn(function() -- Line 623
+					--[[ Upvalues[2]:
+						[1]: arg1 (readonly)
+						[2]: var202_upvr (readonly)
+					]]
+					if arg1.settings.EjectionDelay then
+						wait(arg1.settings.EjectionDelay)
+					end
+					if arg1.viewModel == arg1.viewModel then
+						if arg1.viewModel.Parent then
+							local EjectionPort_2 = arg1.viewModel.Item:FindFirstChild("EjectionPort")
+							if EjectionPort_2 then
+								if var202_upvr then
+									local SOME_8 = game.ReplicatedStorage.AmmoTypes:FindFirstChild(var202_upvr)
+									if SOME_8:FindFirstChild("Casing") then
+										EjectionPort_2.Casing.Texture = SOME_8.Casing.Texture
+									end
+								end
+								EjectionPort_2.Casing:Emit(1)
+							end
+						end
+					end
+				end)
+				var202_upvr = arg1.settings
+				wait(var202_upvr.CycleTiming[2])
+				arg1.useDebounce = false
+				if arg1.clientAnimationTracks.Bolt then
+					arg1.clientAnimationTracks.Bolt:Stop()
+				end
+				if arg1.serverAnimationTracks.Bolt then
+					arg1.serverAnimationTracks.Bolt:Stop()
+				end
+				if arg1.RightMouseDown then
+					arg1:aim(true)
+				end
+			end
+		end
+	end;
+}
+local tbl_3_upvr = {
+	magazine = function(arg1, arg2) -- Line 1695, Named "magazine"
+		--[[ Upvalues[6]:
+			[1]: module_upvr_4 (readonly)
+			[2]: SoundServiceEvent_upvr (readonly)
+			[3]: module_upvr_5 (readonly)
+			[4]: SwapMagazine_upvr (readonly)
+			[5]: Reload_upvr (readonly)
+			[6]: UpdateBulletsList_upvr (readonly)
+		]]
+		-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+		local var283
+		local function INLINED_10() -- Internal function, doesn't exist in bytecode
+			var283 = arg1.clientAnimationTracks.Equip
+			return var283.IsPlaying
+		end
+		local function INLINED_11() -- Internal function, doesn't exist in bytecode
+			var283 = arg1.clientAnimationTracks.Equip.Length * 0.8
+			var283 = arg1.clientAnimationTracks.Equip
+			return var283 < var283.TimePosition
+		end
+		if not arg1.clientAnimationTracks.Equip or not INLINED_10() or INLINED_11() then
+			local var284 = arg2
+			local function INLINED_12() -- Internal function, doesn't exist in bytecode
+				var283 = var284.ItemProperties:GetAttribute("LoadedAmmo")
+				return var283
+			end
+			if not arg2 or not INLINED_12() then
+				var283 = 0
+			end
+			if not var284 then
+				local children = arg1.rs_Player.Clothing:GetChildren()
+				for i_14 = 1, #children do
+					if children[i_14]:FindFirstChild("Inventory") then
+						local children_22 = children[i_14].Inventory:GetChildren()
+						for i_15 = 1, #children_22 do
+							if arg1.itemProperties.CompatibleMagazines:GetAttribute(children_22[i_15].Name) and (var283 < children_22[i_15].ItemProperties:GetAttribute("LoadedAmmo") or var284 == nil) then
+								var283 = children_22[i_15].ItemProperties:GetAttribute("LoadedAmmo")
+							end
+						end
+					end
+				end
+			end
+			-- KONSTANTERROR: Expression was reused, decompilation is incorrect
+			if children_22[i_15] and 0 < var283 then
+				i_14 = 0.1
+				module_upvr_4:SetZoomTarget(1, arg1.Scope, i_14)
+				i_14 = 1
+				i_14 = 0.1
+				arg1:ambientBoostUpdate(0, Color3.new(i_14, 1, 1), i_14)
+				i_14 = 1
+				i_14 = 0.1
+				arg1:thermalVisionUpdate(0, Color3.new(i_14, 1, 1), i_14)
+				if arg1.Scope then
+					arg1:aim(false)
+				end
+				local _1 = arg1.weapon.Attachments.Magazine:GetChildren()[1]
+				i_14 = arg1.Scope
+				module_upvr_4:SetZoomTarget(1, i_14, 0.1)
+				i_14 = Color3.new(1, 1, 1)
+				arg1:ambientBoostUpdate(0, i_14, 0.1)
+				i_14 = Color3.new(1, 1, 1)
+				arg1:thermalVisionUpdate(0, i_14, 0.1)
+				arg1.reloading = true
+				if arg1.clientAnimationTracks.Use then
+					arg1.clientAnimationTracks.Use:Stop()
+				end
+				if arg1.serverAnimationTracks.Use then
+					arg1.serverAnimationTracks.Use:Stop()
+				end
+				if arg1.clientAnimationTracks.UseAiming then
+					arg1.clientAnimationTracks.UseAiming:Stop()
+				end
+				if arg1.serverAnimationTracks.UseAiming then
+					arg1.serverAnimationTracks.UseAiming:Stop()
+				end
+				local var288 = 0.1
+				local var289 = 0
+				local var290 = 0.1
+				i_14 = 0
+				local ReloadFadeOutTimePos_upvr = arg1.settings.ReloadFadeOutTimePos
+				i_15 = arg1.settings
+				local SlideReleaseTimePos_upvr_2 = i_15.SlideReleaseTimePos
+				i_15 = 2
+				if not _1 then
+					if not arg1.clientAnimationTracks.ReloadNoMag then
+						var288 = arg1.settings.ReloadFadeIn
+						var289 = arg1.settings.ReloadFadeInTimePos
+					end
+					if not arg1.serverAnimationTracks.ReloadNoMag then
+						var290 = arg1.settings.ReloadFadeIn
+						i_14 = arg1.settings.ReloadFadeInTimePos
+						-- KONSTANTWARNING: GOTO [373] #254
+					end
+				else
+					local SOME_2 = arg1.viewModel.Item.Attachments.Magazine:FindFirstChild(_1.Name)
+					if SOME_2 then
+						local LoadedAmmo_3 = _1.ItemProperties:GetAttribute("LoadedAmmo")
+						if SOME_2:FindFirstChild("Bullet1") then
+							if 0 < LoadedAmmo_3 then
+								SOME_2.Bullet1.Transparency = 0
+							else
+								SOME_2.Bullet1.Transparency = 1
+							end
+						end
+						if SOME_2:FindFirstChild("Bullet2") then
+							if 1 < LoadedAmmo_3 then
+								SOME_2.Bullet2.Transparency = 0
+							else
+								SOME_2.Bullet2.Transparency = 1
+							end
+						end
+						if SOME_2:FindFirstChild("AmmoBelt") then
+							for _, v_4 in pairs(SOME_2.AmmoBelt:GetChildren()) do
+								local var298
+								if var298 then
+									if LoadedAmmo_3 <= v_4:GetAttribute("Order") then
+										var298 = 1
+									else
+										var298 = 0
+									end
+									for _, v_5 in pairs(v_4:GetChildren()) do
+										v_5.Transparency = var298
+									end
+								end
+							end
+						end
+					end
+				end
+				if arg1.clientAnimationTracks.BoltLock then
+					coroutine.wrap(function() -- Line 1792
+						--[[ Upvalues[3]:
+							[1]: ReloadFadeOutTimePos_upvr (readonly)
+							[2]: SlideReleaseTimePos_upvr_2 (readonly)
+							[3]: arg1 (readonly)
+						]]
+						wait(ReloadFadeOutTimePos_upvr + SlideReleaseTimePos_upvr_2)
+						arg1.clientAnimationTracks.HammerLock:Stop(0.01)
+						arg1.clientAnimationTracks.BoltLock:Stop(0.02)
+					end)()
+				end
+				if arg1.clientAnimationTracks.BoltOpen then
+					coroutine.wrap(function() -- Line 1801
+						--[[ Upvalues[3]:
+							[1]: ReloadFadeOutTimePos_upvr (readonly)
+							[2]: SlideReleaseTimePos_upvr_2 (readonly)
+							[3]: arg1 (readonly)
+						]]
+						wait(ReloadFadeOutTimePos_upvr + SlideReleaseTimePos_upvr_2)
+						arg1.clientAnimationTracks.BoltOpen:Play(0.02)
+					end)()
+				end
+				if arg1.clientAnimationTracks.Empty then
+					coroutine.wrap(function() -- Line 1808
+						--[[ Upvalues[2]:
+							[1]: ReloadFadeOutTimePos_upvr (readonly)
+							[2]: arg1 (readonly)
+						]]
+						wait(ReloadFadeOutTimePos_upvr)
+						arg1.clientAnimationTracks.Empty:Stop(0.01)
+						if arg1.serverAnimationTracks.Empty then
+							arg1.serverAnimationTracks.Empty:Stop(0.01)
+						end
+					end)()
+				end
+				if arg1.Bullets ~= 0 then
+					local ReloadFadeOut_upvr = arg1.settings.ReloadFadeOut
+					coroutine.wrap(function() -- Line 1818
+						--[[ Upvalues[3]:
+							[1]: ReloadFadeOutTimePos_upvr (readonly)
+							[2]: arg1 (readonly)
+							[3]: ReloadFadeOut_upvr (readonly)
+						]]
+						wait(ReloadFadeOutTimePos_upvr)
+						if not arg1.clientAnimationTracks.Reload then
+							arg1.clientAnimationTracks.ReloadChamber:Stop(ReloadFadeOut_upvr)
+						end
+						if not arg1.serverAnimationTracks.Reload then
+							arg1.serverAnimationTracks.ReloadChamber:Stop(ReloadFadeOut_upvr)
+						end
+					end)()
+					i_15 = 1
+					SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.ReloadSound)
+					module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.ReloadSound, nil, arg1.SoundsTemp)
+					-- KONSTANTWARNING: GOTO [510] #346
+				end
+				if _1 then
+					i_15 = 2
+					SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.ReloadSoundChamber)
+					module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.ReloadSoundChamber, nil, arg1.SoundsTemp)
+				else
+					i_15 = 3
+					SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.ReloadSoundNoMag)
+					module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.ReloadSoundNoMag, nil, arg1.SoundsTemp)
+				end
+				local var307
+				if var307 then
+					var307 = arg1.clientAnimationTracks.ReloadChamber
+					if arg1.Bullets ~= 0 then
+						if arg1.clientAnimationTracks.Reload then
+							var307 = arg1.clientAnimationTracks.Reload
+						end
+						if arg1.serverAnimationTracks.Reload then
+						end
+					end
+					if not _1 then
+						if arg1.clientAnimationTracks.ReloadNoMag then
+							var307 = arg1.clientAnimationTracks.ReloadNoMag
+						end
+						if arg1.serverAnimationTracks.ReloadNoMag then
+							local ReloadNoMag_2 = arg1.serverAnimationTracks.ReloadNoMag
+						end
+					end
+					var307:Play(var288)
+					var307.TimePosition = var289
+					ReloadNoMag_2:Play(var290)
+					ReloadNoMag_2.TimePosition = i_14
+					local var310_upvw = children_22[i_15]
+					local var311_upvw
+					var311_upvw = var307:GetMarkerReachedSignal("NewMag"):Connect(function(arg1_3) -- Line 1871
+						--[[ Upvalues[4]:
+							[1]: SwapMagazine_upvr (copied, readonly)
+							[2]: arg1 (readonly)
+							[3]: var310_upvw (read and write)
+							[4]: var311_upvw (read and write)
+						]]
+						SwapMagazine_upvr(arg1, var310_upvw.Name, var310_upvw)
+						var311_upvw:Disconnect()
+					end)
+				end
+				UpdateBulletsList_upvr(arg1)
+				if arg1.weapon.Attachments.Magazine:FindFirstChildOfClass("StringValue") then
+					arg1.MaxAmmo = arg1.weapon.Attachments.Magazine:FindFirstChildOfClass("StringValue").ItemProperties:GetAttribute("MaxLoadedAmmo")
+				end
+				if arg1.reloading == true then
+					arg1.reloading = false
+					arg1.RecoilPatternPos = 0
+					wait(0.2)
+					if arg1.RightMouseDown then
+						arg1:aim(true)
+					end
+				end
+			end
+		end
+	end;
+	loadByHand = function(arg1, arg2) -- Line 1923, Named "loadByHand"
+		--[[ Upvalues[5]:
+			[1]: module_upvr_4 (readonly)
+			[2]: SoundServiceEvent_upvr (readonly)
+			[3]: module_upvr_5 (readonly)
+			[4]: Reload_upvr (readonly)
+			[5]: UpdateBulletsList_upvr (readonly)
+		]]
+		-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+		local function INLINED_13() -- Internal function, doesn't exist in bytecode
+			local var328 = arg1.MaxAmmo - arg1.Bullets
+			return 0 < var328
+		end
+		if not arg1.clientAnimationTracks.Equip or not arg1.clientAnimationTracks.Equip.IsPlaying or arg1.clientAnimationTracks.Equip.Length * 0.8 < arg1.clientAnimationTracks.Equip.TimePosition or INLINED_13() then
+			local var329_upvw
+			if not var329_upvw and arg1.itemProperties:GetAttribute("PreferredAmmo") then
+				local children_20 = arg1.rs_Player.Clothing:GetChildren()
+				for i_18 = 1, #children_20 do
+					if children_20[i_18]:FindFirstChild("Inventory") then
+						local children_9 = children_20[i_18].Inventory:GetChildren()
+						for i_19 = 1, #children_9 do
+							if arg1.itemProperties.CompatibleAmmo:GetAttribute(children_9[i_19].Name) and arg1.itemProperties:GetAttribute("PreferredAmmo") == children_9[i_19].Name then
+								var329_upvw = children_9[i_19]
+							end
+						end
+					end
+				end
+			end
+			if not var329_upvw then
+				local children_21 = arg1.rs_Player.Clothing:GetChildren()
+				for i_20 = 1, #children_21 do
+					if children_21[i_20]:FindFirstChild("Inventory") then
+						local children_4 = children_21[i_20].Inventory:GetChildren()
+						for i_21 = 1, #children_4 do
+							if arg1.itemProperties.CompatibleAmmo:GetAttribute(children_4[i_21].Name) then
+								var329_upvw = children_4[i_21]
+							end
+						end
+					end
+				end
+			else
+			end
+			if arg1.MaxAmmo < var329_upvw.ItemProperties:GetAttribute("Amount") then
+			end
+			if var329_upvw then
+				if var328 == 1 then
+					if arg1.clientAnimationTracks.Empty then
+						arg1.clientAnimationTracks.Empty:Stop()
+					end
+					if arg1.serverAnimationTracks.Empty then
+						arg1.serverAnimationTracks.Empty:Stop()
+					end
+				end
+				if arg1.viewModel.Item:FindFirstChild("Bullets") then
+					if arg1.viewModel.Item.Bullets:FindFirstChild("Bullet1") then
+						arg1.viewModel.Item.Bullets.Bullet1.Transparency = 0
+					end
+					if arg1.viewModel.Item.Bullets:FindFirstChild("Bullet2") then
+						arg1.viewModel.Item.Bullets.Bullet2.Transparency = 0
+					end
+				end
+				local SOME_7 = game.ReplicatedStorage.AmmoTypes:FindFirstChild(var329_upvw.Name)
+				if SOME_7:FindFirstChild("Ammo") then
+					if arg1.viewModel.Item:FindFirstChild("Ammo") then
+						if arg1.viewModel.Item.Ammo:FindFirstChild("SurfaceAppearance") then
+							arg1.viewModel.Item.Ammo:FindFirstChild("SurfaceAppearance"):Destroy()
+						end
+						i_20 = arg1.viewModel
+						SOME_7.Ammo.SurfaceAppearance:Clone().Parent = i_20.Item.Ammo
+					end
+					if arg1.viewModel.Item:FindFirstChild("Ammo1") then
+						if arg1.viewModel.Item.Ammo1:FindFirstChild("SurfaceAppearance") then
+							arg1.viewModel.Item.Ammo1:FindFirstChild("SurfaceAppearance"):Destroy()
+						end
+						i_20 = arg1.viewModel
+						SOME_7.Ammo.SurfaceAppearance:Clone().Parent = i_20.Item.Ammo1
+					end
+					if arg1.viewModel.Item:FindFirstChild("Ammo2") then
+						if arg1.viewModel.Item.Ammo2:FindFirstChild("SurfaceAppearance") then
+							arg1.viewModel.Item.Ammo2:FindFirstChild("SurfaceAppearance"):Destroy()
+						end
+						i_20 = arg1.viewModel
+						SOME_7.Ammo.SurfaceAppearance:Clone().Parent = i_20.Item.Ammo2
+					end
+				end
+				module_upvr_4:SetZoomTarget(1, arg1.Scope, 0.1)
+				arg1:ambientBoostUpdate(0, Color3.new(1, 1, 1), 0.1)
+				arg1:thermalVisionUpdate(0, Color3.new(1, 1, 1), 0.1)
+				if arg1.Scope then
+					arg1:aim(false)
+				end
+				arg1.reloading = true
+				if arg1.clientAnimationTracks.Use then
+					arg1.clientAnimationTracks.Use:Stop()
+				end
+				if arg1.serverAnimationTracks.Use then
+					arg1.serverAnimationTracks.Use:Stop()
+				end
+				if arg1.clientAnimationTracks.UseAiming then
+					arg1.clientAnimationTracks.UseAiming:Stop()
+				end
+				if arg1.serverAnimationTracks.UseAiming then
+					arg1.serverAnimationTracks.UseAiming:Stop()
+				end
+				if arg1.clientAnimationTracks.ReloadChamber then
+					local ReloadChamber_upvw_2 = arg1.clientAnimationTracks.ReloadChamber
+					local ReloadChamber_upvw = arg1.serverAnimationTracks.ReloadChamber
+					if arg1.Bullets ~= 0 then
+						if arg1.clientAnimationTracks.Reload then
+							ReloadChamber_upvw_2 = arg1.clientAnimationTracks.Reload
+						end
+						if arg1.serverAnimationTracks.Reload then
+							ReloadChamber_upvw = arg1.serverAnimationTracks.Reload
+						end
+					end
+					ReloadChamber_upvw_2:Play()
+					ReloadChamber_upvw:Play()
+					if arg1.WeldedTool.ItemRoot.Sounds:FindFirstChild("ReloadSound") then
+						SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.ReloadSound)
+						module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.ReloadSound, nil, arg1.SoundsTemp)
+					end
+					local var338_upvw = 0
+					local MaxAmmo_upvw = arg1.MaxAmmo
+					local var340_upvw
+					var340_upvw = ReloadChamber_upvw_2:GetMarkerReachedSignal("BulletIn"):Connect(function(arg1_4) -- Line 2069
+						--[[ Upvalues[7]:
+							[1]: Reload_upvr (copied, readonly)
+							[2]: var329_upvw (read and write)
+							[3]: UpdateBulletsList_upvr (copied, readonly)
+							[4]: arg1 (readonly)
+							[5]: var338_upvw (read and write)
+							[6]: MaxAmmo_upvw (read and write)
+							[7]: var340_upvw (read and write)
+						]]
+						if not arg1_4 or not tonumber(arg1_4) then
+						end
+						for _ = 1, 1 do
+							UpdateBulletsList_upvr(arg1)
+							var338_upvw += 1
+						end
+						if MaxAmmo_upvw <= arg1.Bullets and var338_upvw ~= arg1.MaxAmmo or arg1.cancellingReload == true then
+							arg1.reloading = false
+							arg1.cancellingReload = false
+							if arg1.clientAnimationTracks.Empty then
+								arg1.clientAnimationTracks.Empty:Stop()
+							end
+							if arg1.serverAnimationTracks.Empty then
+								arg1.serverAnimationTracks.Empty:Stop()
+							end
+							arg1.clientAnimationTracks.ReloadChamber.TimePosition = arg1.settings.ReloadFadeOutTimePos
+							arg1.serverAnimationTracks.ReloadChamber.TimePosition = arg1.settings.ReloadFadeOutTimePos
+							arg1.RecoilPatternPos = 0
+							if arg1.RightMouseDown then
+								arg1:aim(true)
+							end
+							var340_upvw:Disconnect()
+						end
+					end)
+					coroutine.wrap(function() -- Line 2097
+						--[[ Upvalues[4]:
+							[1]: arg1 (readonly)
+							[2]: ReloadChamber_upvw_2 (read and write)
+							[3]: ReloadChamber_upvw (read and write)
+							[4]: var340_upvw (read and write)
+						]]
+						while arg1.reloading and tick() - tick() < ReloadChamber_upvw_2.Length do
+							wait()
+						end
+						if arg1.reloading then
+							arg1.reloading = false
+							arg1.cancellingReload = false
+							if arg1.clientAnimationTracks.Empty then
+								arg1.clientAnimationTracks.Empty:Stop()
+							end
+							if arg1.serverAnimationTracks.Empty then
+								arg1.serverAnimationTracks.Empty:Stop()
+							end
+							ReloadChamber_upvw_2:Stop()
+							ReloadChamber_upvw:Stop()
+							arg1.RecoilPatternPos = 0
+							if arg1.RightMouseDown then
+								arg1:aim(true)
+							end
+							var340_upvw:Disconnect()
+						end
+					end)()
+				end
+			end
+		end
+	end;
+}
+StanceTypes = {
+	Standing = function(arg1) -- Line 2130, Named "Standing"
+		--[[ Upvalues[1]:
+			[1]: TweenService_upvr (readonly)
+		]]
+		TweenService_upvr:Create(arg1.humanoid, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+			HipHeight = 2;
+		}):Play()
+	end;
+	Crouching = function(arg1) -- Line 2138, Named "Crouching"
+		--[[ Upvalues[1]:
+			[1]: TweenService_upvr (readonly)
+		]]
+		TweenService_upvr:Create(arg1.humanoid, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+			HipHeight = 0.65;
+		}):Play()
+		arg1.characterAnimations.crouchAnimIdle:Play(0.3)
+		coroutine.wrap(function() -- Line 2147
+			--[[ Upvalues[1]:
+				[1]: arg1 (readonly)
+			]]
+			-- KONSTANTERROR: [0] 1. Error Block 13 start (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [0] 1. Error Block 13 end (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [5] 4. Error Block 15 start (CF ANALYSIS FAILED)
+			wait()
+			if arg1.humanoid.MoveDirection ~= Vector3.new(0, 0, 0) then
+				if arg1.characterAnimations.crouchAnimWalk.IsPlaying ~= true then
+					arg1.characterAnimations.crouchAnimWalk:Play(0.2)
+					-- KONSTANTWARNING: GOTO [53] #35
+				end
+			else
+				arg1.characterAnimations.crouchAnimWalk:AdjustSpeed(0)
+				arg1.characterAnimations.crouchAnimWalk:Stop(0.2)
+			end
+			-- KONSTANTERROR: [5] 4. Error Block 15 end (CF ANALYSIS FAILED)
+		end)()
+	end;
+	Proning = function(arg1) -- Line 2165, Named "Proning"
+	end;
+} -- Setting global
+local module_upvr_8 = require(Modules:WaitForChild("UniversalTables"))
+local module_upvr_6 = require(Modules:WaitForChild("SpringV2"))
+function module_upvr_7.new(arg1, arg2) -- Line 2172
+	--[[ Upvalues[5]:
+		[1]: CurrentCamera_upvr (readonly)
+		[2]: module_upvr_8 (readonly)
+		[3]: module_upvr_6 (readonly)
+		[4]: module_upvr_7 (readonly)
+		[5]: UpdateBulletsList_upvr (readonly)
+	]]
+	local module_upvr_11 = {}
+	module_upvr_11.player = arg1
+	module_upvr_11.rs_Player = game.ReplicatedStorage.Players:WaitForChild(arg1.Name)
+	module_upvr_11.character = arg2
+	module_upvr_11.viewModel = nil
+	module_upvr_11.hrp = arg2.HumanoidRootPart
+	module_upvr_11.humanoid = arg2.Humanoid
+	module_upvr_11.mouse = module_upvr_11.player:GetMouse()
+	module_upvr_11.GameplayVariables = module_upvr_11.rs_Player.Status.GameplayVariables
+	module_upvr_11.LegFracture = module_upvr_11.GameplayVariables.LegFracture
+	module_upvr_11.rs_Vehicle = module_upvr_11.GameplayVariables.Vehicle
+	module_upvr_11.GameplaySettings = module_upvr_11.rs_Player.Settings.GameplaySettings
+	module_upvr_11.VisualSettings = module_upvr_11.rs_Player.Settings.VisualSettings
+	module_upvr_11.baseFov = module_upvr_11.GameplaySettings:GetAttribute("DefaultFOV")
+	module_upvr_11.GameplaySettings:GetAttributeChangedSignal("DefaultFOV"):Connect(function() -- Line 2189
+		--[[ Upvalues[2]:
+			[1]: module_upvr_11 (readonly)
+			[2]: CurrentCamera_upvr (copied, readonly)
+		]]
+		module_upvr_11.baseFov = module_upvr_11.GameplaySettings:GetAttribute("DefaultFOV")
+		CurrentCamera_upvr.FieldOfView = module_upvr_11.baseFov
+	end)
+	module_upvr_11.mainGui = arg1.PlayerGui.MainGui
+	module_upvr_11.menuGui = arg1.PlayerGui:FindFirstChild("MenuGui")
+	module_upvr_11.CancelTables = {}
+	local CancelTables = module_upvr_8.UniversalTable.CancelTables
+	for i_23 = 1, #CancelTables do
+		if module_upvr_11.mainGui.MainFrame:FindFirstChild(CancelTables[i_23]) then
+			table.insert(module_upvr_11.CancelTables, module_upvr_11.mainGui.MainFrame:FindFirstChild(CancelTables[i_23]))
+		end
+		if module_upvr_11.menuGui and module_upvr_11.menuGui.MainFrame:FindFirstChild(CancelTables[i_23]) then
+			table.insert(module_upvr_11.CancelTables, module_upvr_11.menuGui.MainFrame:FindFirstChild(CancelTables[i_23]))
+		end
+	end
+	module_upvr_11.isAiming = false
+	module_upvr_11.character:SetAttribute("isAiming", false)
+	module_upvr_11.isEquipped = false
+	module_upvr_11.firedInRow = 0
+	module_upvr_11.movementModifier = 0
+	module_upvr_11.RecoilPatternLastTick = tick()
+	module_upvr_11.weaponOffSet = CFrame.new()
+	module_upvr_11.sprintOffSet = Vector3.new()
+	module_upvr_11.swayMult = 0.18
+	module_upvr_11.FrameRateSync = 0
+	module_upvr_11.HorizontalVelocityDelta = 0
+	module_upvr_11.horizontalVelocityTime = 0
+	module_upvr_11.dt = 0
+	module_upvr_11.timeNow = 0
+	module_upvr_11.sprintStart = 0
+	module_upvr_11.ActionButtonHeld = false
+	module_upvr_11.AltActionButtonHeld = false
+	module_upvr_11.SprintButtonHeld = false
+	module_upvr_11.lastSpeed = 0
+	module_upvr_11.lastJumpHeight = 0
+	module_upvr_11.sprinting = false
+	module_upvr_11.stance = "Standing"
+	module_upvr_11.lastStance = "Standing"
+	module_upvr_11.lean = 0
+	module_upvr_11.aimingLeanRotation = 0
+	module_upvr_11.DefaultWalkSpeed = 10
+	module_upvr_11.LaserUpdateHz = (1/60)
+	module_upvr_11.LastLaserUpdate = 0
+	module_upvr_11.characterAnimations = {}
+	module_upvr_11.humanoid:WaitForChild("Animator")
+	module_upvr_11.characterAnimations.crouchAnimIdle = module_upvr_11.humanoid.Animator:LoadAnimation(script.Animations.CrouchIdle)
+	module_upvr_11.characterAnimations.crouchAnimWalk = module_upvr_11.humanoid.Animator:LoadAnimation(script.Animations.CrouchWalk)
+	module_upvr_11.characterAnimations.LeaningBlend = module_upvr_11.humanoid.Animator:LoadAnimation(script.Animations.LeaningBlend)
+	module_upvr_11.clientAnimations = {}
+	module_upvr_11.serverAnimations = {}
+	module_upvr_11.clientAnimationTracks = {}
+	module_upvr_11.serverAnimationTracks = {}
+	module_upvr_11.Connections = {}
+	module_upvr_11.Emitter = nil
+	module_upvr_11.tweens = {}
+	module_upvr_11.springs = {}
+	module_upvr_11.springs.walkCycle = module_upvr_6.create()
+	module_upvr_11.springs.gunSway = module_upvr_6.create()
+	module_upvr_11.springs.sprintCycle = module_upvr_6.create()
+	module_upvr_11.springs.sway = module_upvr_6.create(nil, 15, 100, 4, 4)
+	module_upvr_11.springs.strafeTilt = module_upvr_6.create()
+	module_upvr_11.springs.jumpTilt = module_upvr_6.create(nil, 5, 90, 3, 4)
+	module_upvr_11.springs.jumpCameraTilt = module_upvr_6.create(nil, 5, 90, 3, 4)
+	module_upvr_11.springs.recoilPos = module_upvr_6.create(nil, 5, 75, 3.5, 5)
+	module_upvr_11.springs.recoilRot = module_upvr_6.create(nil, 5, 35, 3.5, 3)
+	module_upvr_11.springs.cameraRecoil = module_upvr_6.create(nil, 5, 100, 3.5, 6)
+	module_upvr_11.springs.leanAlpha = module_upvr_6.create()
+	module_upvr_11.springs.wallTouchTilt = module_upvr_6.create()
+	module_upvr_11.lerpValues = {}
+	module_upvr_11.lerpValues.sprint = Instance.new("NumberValue")
+	CurrentCamera_upvr.FieldOfView = module_upvr_11.baseFov
+	module_upvr_7:ambientBoostUpdate(0, Color3.new(1, 1, 1), 0.1)
+	module_upvr_7:thermalVisionUpdate(0, Color3.new(1, 1, 1), 0.1)
+	module_upvr_11.swayDeadzone = Vector2.new(0.05, 0.05)
+	module_upvr_11.swayDeadzoneTarget = Vector2.new(0, 0)
+	script.Binds.AdjustBullets.Event:Connect(function(arg1_5, arg2_2) -- Line 2312
+		--[[ Upvalues[2]:
+			[1]: module_upvr_11 (readonly)
+			[2]: UpdateBulletsList_upvr (copied, readonly)
+		]]
+		if module_upvr_11.rs_Player.Status.GameplayVariables:GetAttribute("EquipId") == arg1_5 then
+			UpdateBulletsList_upvr(module_upvr_11)
+		end
+	end)
+	module_upvr_11.character.DescendantAdded:Connect(function(arg1_6) -- Line 2318
+		if InvisibleDescentants[arg1_6.ClassName] then
+			arg1_6.Enabled = false
+			arg1_6:GetPropertyChangedSignal("Enabled"):Connect(function() -- Line 2321
+				--[[ Upvalues[1]:
+					[1]: arg1_6 (readonly)
+				]]
+				arg1_6.Enabled = false
+			end)
+		end
+	end)
+	for _, v_6_upvr in pairs(module_upvr_11.character:GetDescendants()) do
+		if InvisibleDescentants[v_6_upvr.ClassName] then
+			v_6_upvr.Enabled = false
+			v_6_upvr:GetPropertyChangedSignal("Enabled"):Connect(function() -- Line 2329
+				--[[ Upvalues[1]:
+					[1]: v_6_upvr (readonly)
+				]]
+				v_6_upvr.Enabled = false
+			end)
+		end
+	end
+	local children_15 = workspace.Camera:GetChildren()
+	for i_25 = 1, #children_15 do
+		if children_15[i_25].Name == "ViewModel" then
+			children_15[i_25]:Destroy()
+		end
+	end
+	return setmetatable(module_upvr_11, fps_mt)
+end
+function module_upvr_7.updateSway(arg1, arg2, arg3, arg4) -- Line 2355
+	-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+	-- KONSTANTERROR: [0] 1. Error Block 40 start (CF ANALYSIS FAILED)
+	local var365
+	local function INLINED_14() -- Internal function, doesn't exist in bytecode
+		var365 = arg2 * arg1.swayMult / 3
+		return var365
+	end
+	if not arg1.isAiming or not INLINED_14() then
+		var365 = arg2 * arg1.swayMult
+	end
+	var365 = arg1.isAiming
+	local function INLINED_15() -- Internal function, doesn't exist in bytecode
+		var365 = arg3 * arg1.swayMult
+		return var365 / 3
+	end
+	if not var365 or not INLINED_15() then
+		var365 = arg1.swayMult
+	end
+	var365 = math.rad(arg3 * var365)
+	if arg1.isAiming or arg1.ToolStance == "Aim" then
+		arg1.swayDeadzoneTarget = Vector2.new(0, 0)
+		-- KONSTANTWARNING: GOTO [139] #91
+	end
+	-- KONSTANTERROR: [0] 1. Error Block 40 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [56] 42. Error Block 41 start (CF ANALYSIS FAILED)
+	local var368
+	if arg1.swayDeadzone.X < arg1.swayDeadzoneTarget.X + math.rad(var365) then
+	elseif arg1.swayDeadzone.X < -arg1.swayDeadzone.X then
+		-- KONSTANTERROR: Expression was reused, decompilation is incorrect
+	end
+	local var370
+	if arg1.swayDeadzone.Y < var370 then
+		var365 = var370 - arg1.swayDeadzone.Y
+		var370 = arg1.swayDeadzone.Y
+	elseif var370 < -arg1.swayDeadzone.Y then
+		var365 = var370 + arg1.swayDeadzone.Y
+		var370 = -arg1.swayDeadzone.Y
+	end
+	arg1.swayDeadzoneTarget = Vector2.new(-arg1.swayDeadzone.X, var370)
+	-- KONSTANTERROR: [56] 42. Error Block 41 end (CF ANALYSIS FAILED)
+end
+local GuiService_upvr = game:GetService("GuiService")
+function module_upvr_7.updateClient(arg1, arg2) -- Line 2393
+	--[[ Upvalues[7]:
+		[1]: module_upvr_5 (readonly)
+		[2]: GuiService_upvr (readonly)
+		[3]: MovementSpeed_upvr (readonly)
+		[4]: TweenService_upvr (readonly)
+		[5]: module_upvr_4 (readonly)
+		[6]: WallCollision_upvr (readonly)
+		[7]: CurrentCamera_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [7] 6. Error Block 269 start (CF ANALYSIS FAILED)
+	arg1.FrameRateSync = arg2 * 60
+	local var372 = true
+	if arg1.humanoid.FloorMaterial == Enum.Material.Air then
+		if arg1.humanoid:GetState() ~= Enum.HumanoidStateType.Swimming then
+			var372 = false
+		else
+			var372 = true
+		end
+	end
+	arg1.onGround = var372
+	arg1.velocity = arg1.hrp.AssemblyLinearVelocity
+	arg1.verticalVelocity = arg1.velocity.Y
+	arg1.horizontalVelocity = Vector2.new(arg1.velocity.X, arg1.velocity.Z).Magnitude
+	arg1.moveDirection = arg1.humanoid.MoveDirection
+	arg1.strafeDirection = -arg1.hrp.CFrame.rightVector:Dot(arg1.moveDirection)
+	if arg1.character:GetAttribute("AltLook") then
+		-- KONSTANTWARNING: GOTO [100] #60
+	end
+	-- KONSTANTERROR: [7] 6. Error Block 269 end (CF ANALYSIS FAILED)
+end
+function module_upvr_7.action(arg1, arg2) -- Line 2834
+	--[[ Upvalues[2]:
+		[1]: module_upvr_5 (readonly)
+		[2]: tbl_4_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [3] 3. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [3] 3. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [10] 8. Error Block 3 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [10] 8. Error Block 3 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [13] 10. Error Block 4 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [13] 10. Error Block 4 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [40] 31. Error Block 17 start (CF ANALYSIS FAILED)
+	arg1.MouseHeld = false
+	arg1.LeftMouseDown = false
+	if tbl_4_upvr[arg1.useModuleName] then
+		tbl_4_upvr[arg1.useModuleName](arg1)
+	end
+	-- KONSTANTERROR: [40] 31. Error Block 17 end (CF ANALYSIS FAILED)
+end
+function module_upvr_7.action2(arg1, arg2) -- Line 2845
+	arg1.Mouse2Held = arg2
+	arg1:aim(arg2, true)
+end
+function module_upvr_7.aim(arg1, arg2, arg3, arg4) -- Line 2851
+	--[[ Upvalues[4]:
+		[1]: module_upvr_5 (readonly)
+		[2]: TweenService_upvr (readonly)
+		[3]: module_upvr_4 (readonly)
+		[4]: SoundServiceEvent_upvr (readonly)
+	]]
+	if arg1.viewModel then
+		task.spawn(function() -- Line 2853
+			--[[ Upvalues[8]:
+				[1]: arg3 (readonly)
+				[2]: arg1 (readonly)
+				[3]: arg2 (readonly)
+				[4]: arg4 (readonly)
+				[5]: module_upvr_5 (copied, readonly)
+				[6]: TweenService_upvr (copied, readonly)
+				[7]: module_upvr_4 (copied, readonly)
+				[8]: SoundServiceEvent_upvr (copied, readonly)
+			]]
+			-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [2] 3. Error Block 2 start (CF ANALYSIS FAILED)
+			arg1.RightMouseDown = arg2
+			-- KONSTANTERROR: [2] 3. Error Block 2 end (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [6] 6. Error Block 3 start (CF ANALYSIS FAILED)
+			-- KONSTANTERROR: [6] 6. Error Block 3 end (CF ANALYSIS FAILED)
+		end)
+	end
+end
+function module_upvr_7.reload(arg1, arg2) -- Line 3203
+	--[[ Upvalues[1]:
+		[1]: tbl_3_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [91] 61. Error Block 9 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [91] 61. Error Block 9 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [95] 63. Error Block 10 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [95] 63. Error Block 10 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [99] 65. Error Block 11 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [99] 65. Error Block 11 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [177] 118. Error Block 25 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [177] 118. Error Block 25 end (CF ANALYSIS FAILED)
+end
+local ChangeFireMode_upvr = game.ReplicatedStorage.Remotes.ChangeFireMode
+function module_upvr_7.fireMode(arg1) -- Line 3248
+	--[[ Upvalues[3]:
+		[1]: module_upvr_5 (readonly)
+		[2]: SoundServiceEvent_upvr (readonly)
+		[3]: ChangeFireMode_upvr (readonly)
+	]]
+	if arg1.weapon and arg1.FireModes and 1 < #arg1.FireModes then
+		local var375 = arg1.FireModeIndex + 1
+		if #arg1.FireModes < var375 then
+			var375 = 1
+		end
+		module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.FireSelector, nil, arg1.SoundsTemp)
+		SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.FireSelector)
+		arg1.weapon.ItemProperties:SetAttribute("FireMode", arg1.FireModes[var375])
+		arg1.weapon.ItemProperties:SetAttribute("FireModeIndex", var375)
+		arg1.FireModeIndex = var375
+		ChangeFireMode_upvr:FireServer(arg1.weapon, arg1.FireModeIndex)
+	end
+end
+function module_upvr_7.cycleSight(arg1) -- Line 3268
+	--[[ Upvalues[4]:
+		[1]: TweenService_upvr (readonly)
+		[2]: module_upvr_4 (readonly)
+		[3]: module_upvr_5 (readonly)
+		[4]: SoundServiceEvent_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [3] 3. Error Block 116 start (CF ANALYSIS FAILED)
+	if #arg1.aimParts < arg1.SightCycleIndex + 1 then
+	end
+	-- KONSTANTERROR: [3] 3. Error Block 116 end (CF ANALYSIS FAILED)
+end
+function module_upvr_7.inspect(arg1) -- Line 3511
+	--[[ Upvalues[1]:
+		[1]: module_upvr_5 (readonly)
+	]]
+	if arg1.WeldedTool and arg1.reloading == false and arg1.isAiming == false and arg1.clientAnimationTracks.Inspect and not arg1.clientAnimationTracks.Inspect.IsPlaying and not arg1.useDebounce then
+		module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.Inspect, nil)
+		arg1.clientAnimationTracks.Inspect:Play()
+		arg1.serverAnimationTracks.Inspect:Play()
+	end
+end
+local VehicleInteractions_upvr = game.ReplicatedStorage.Remotes.VehicleInteractions
+function module_upvr_7.toggleAttachmentExtra(arg1) -- Line 3519
+	--[[ Upvalues[5]:
+		[1]: module_upvr_5 (readonly)
+		[2]: SoundServiceEvent_upvr (readonly)
+		[3]: CollectionService_upvr (readonly)
+		[4]: ToggleAttachment_upvr (readonly)
+		[5]: VehicleInteractions_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [3] 3. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [3] 3. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [10] 8. Error Block 3 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [10] 8. Error Block 3 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [201] 124. Error Block 18 start (CF ANALYSIS FAILED)
+	task.spawn(function() -- Line 3577
+		--[[ Upvalues[1]:
+			[1]: ToggleAttachment_upvr (copied, readonly)
+		]]
+		ToggleAttachment_upvr:InvokeServer("Extra")
+	end)
+	do
+		return
+	end
+	-- KONSTANTERROR: [201] 124. Error Block 18 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [207] 129. Error Block 23 start (CF ANALYSIS FAILED)
+	if arg1.rs_Player.Status.GameplayVariables.Vehicle.CurrentSeat.Value and arg1.rs_Player.Status.GameplayVariables.Vehicle.CurrentSeat.Value.ClassName == "VehicleSeat" then
+		VehicleInteractions_upvr:FireServer({
+			Action = "HeadLights";
+		})
+	end
+	-- KONSTANTERROR: [207] 129. Error Block 23 end (CF ANALYSIS FAILED)
+end
+function module_upvr_7.visorCheck(arg1, arg2) -- Line 3597
+end
+function module_upvr_7.zoomScope(arg1, arg2, arg3) -- Line 3627
+	--[[ Upvalues[3]:
+		[1]: module_upvr_5 (readonly)
+		[2]: TweenService_upvr (readonly)
+		[3]: module_upvr_4 (readonly)
+	]]
+	local var413
+	if not arg1.variableZoom then
+	else
+		if not arg1.isAiming then return end
+		if not arg1.zoomIndex then
+			arg1.zoomIndex = 1
+		end
+		var413 = arg1.zoomIndex
+		var413 += arg2
+		arg1.zoomIndex = var413
+		var413 = 0
+		for _, _ in pairs(arg1.variableZoom) do
+			var413 += 1
+		end
+		if var413 < arg1.zoomIndex then
+			if arg3 then
+				arg1.zoomIndex = 1
+			else
+				arg1.zoomIndex = var413
+			end
+		end
+		if arg1.zoomIndex < 1 then
+			arg1.zoomIndex = 1
+		end
+		arg1.weapon.Attachments.Sight:FindFirstChild(arg1.sight.Name).ItemProperties.Attachment:SetAttribute("ZoomIndex", arg1.zoomIndex)
+		if arg1.zoomIndex == arg1.zoomIndex then return end
+		arg1.zoomAmount = arg1.variableZoom[tostring(arg1.zoomIndex)]
+		module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.Zoom, nil, arg1.SoundsTemp)
+		if arg1.sight.PrimaryPart:FindFirstChild("ZoomWeld") then
+			TweenService_upvr:Create(arg1.sight.PrimaryPart.ZoomWeld, TweenInfo.new(arg1.zoomSpeed * 1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				C0 = CFrame.new(0, 0, 0.155 + arg1.zoomAmount * 0.16);
+			}):Play()
+		end
+		local Reticle = arg1.sight:FindFirstChild("Reticle")
+		if not Reticle then
+			Reticle = arg1.sight.AimPart
+		end
+		if Reticle:FindFirstChild("PrismScopeGui") then
+			local PrismScopeGui_2 = Reticle.PrismScopeGui
+			if PrismScopeGui_2.Sight:FindFirstChild("ZoomDisplay") then
+				for _, v_12 in pairs(PrismScopeGui_2.Sight.ZoomDisplay:GetChildren()) do
+					v_12.Visible = false
+				end
+				PrismScopeGui_2.Sight.ZoomDisplay["Zoom"..tostring(arg1.zoomIndex)].Visible = true
+			end
+		end
+		module_upvr_4:SetZoomTarget(arg1.zoomAmount, arg1.Scope, arg1.zoomSpeed)
+	end
+end
+local module_upvr_9 = require(Modules:WaitForChild("NightVisionSystem"))
+function module_upvr_7.ambientBoostUpdate(arg1, arg2, arg3, arg4, arg5) -- Line 3692
+	--[[ Upvalues[1]:
+		[1]: module_upvr_9 (readonly)
+	]]
+	module_upvr_9:SetScopeTarget(arg2, arg3, arg4, arg5)
+end
+local module_upvr_2 = require(Modules:WaitForChild("ThermalVisionSystem"))
+function module_upvr_7.thermalVisionUpdate(arg1, arg2, arg3, arg4, arg5) -- Line 3696
+	--[[ Upvalues[1]:
+		[1]: module_upvr_2 (readonly)
+	]]
+	module_upvr_2:SetScopeTarget(arg2, arg3, arg4, arg5)
+end
+function module_upvr_7.equip(arg1, arg2, arg3) -- Line 3700
+	--[[ Upvalues[9]:
+		[1]: CurrentCamera_upvr (readonly)
+		[2]: module_upvr_5 (readonly)
+		[3]: RangedWeapons_upvr (readonly)
+		[4]: viewModel_upvr (readonly)
+		[5]: attachmentsCheck_upvr (readonly)
+		[6]: UpdateBulletsList_upvr (readonly)
+		[7]: MagazineTypeCheck_upvr (readonly)
+		[8]: viewModelClothes_upvr (readonly)
+		[9]: SoundServiceEvent_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [7] 5. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [7] 5. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [1448] 903. Error Block 266 start (CF ANALYSIS FAILED)
+	arg1.movementModifier = 0
+	if arg1.weapon then
+		if arg1.weapon.ItemProperties:FindFirstChild("Tool") then
+			arg1.movementModifier += arg1.weapon.ItemProperties.Tool:GetAttribute("MovementModifer") or 0
+			if arg1.weapon:FindFirstChild("Attachments") then
+				local children_6 = arg1.weapon.Attachments:GetChildren()
+				for i_26 = 1, #children_6 do
+					local class_StringValue = children_6[i_26]:FindFirstChildOfClass("StringValue")
+					if class_StringValue and class_StringValue.ItemProperties:FindFirstChild("Attachment") then
+						arg1.movementModifier += class_StringValue.ItemProperties.Attachment:GetAttribute("MovementModifer") or 0
+					end
+				end
+			end
+		end
+	end
+	if arg1.viewModel then
+		for i_27, v_7 in pairs(arg1.clientAnimations) do
+			arg1.clientAnimationTracks[i_27] = arg1.viewModel.Humanoid.Animator:LoadAnimation(v_7)
+			arg1.clientAnimationTracks[i_27].Name = i_27
+			arg1.Connections.PlaySound = arg1.clientAnimationTracks[i_27]:GetMarkerReachedSignal("PlaySound"):Connect(function(arg1_8) -- Line 4086
+				--[[ Upvalues[3]:
+					[1]: arg1 (readonly)
+					[2]: SoundServiceEvent_upvr (copied, readonly)
+					[3]: module_upvr_5 (copied, readonly)
+				]]
+				local SOME_5 = arg1.WeldedTool.ItemRoot.Sounds:FindFirstChild(arg1_8)
+				SoundServiceEvent_upvr:FireServer(SOME_5)
+				module_upvr_5:PlaySoundV2(SOME_5, nil, arg1.SoundsTemp)
+			end)
+		end
+	end
+	for i_28, v_8 in pairs(arg1.serverAnimations) do
+		arg1.serverAnimationTracks[i_28] = arg1.humanoid.Animator:LoadAnimation(v_8)
+		arg1.serverAnimationTracks[i_28].Name = i_28
+	end
+	if arg1.Bullets == 0 then
+		if arg1.clientAnimationTracks.Empty then
+			arg1.clientAnimationTracks.Empty:Play()
+		end
+		if arg1.serverAnimationTracks.Empty then
+			arg1.serverAnimationTracks.Empty:Play()
+		end
+	end
+	if arg1.clientAnimationTracks.BoltOpen then
+		arg1.clientAnimationTracks.BoltOpen:Play()
+	end
+	if arg1.serverAnimationTracks.BoltOpen then
+		arg1.serverAnimationTracks.BoltOpen:Play()
+	end
+	local var563
+	if var563 then
+		i_28 = "Offsets"
+		local function INLINED_17() -- Internal function, doesn't exist in bytecode
+			var563 = i_28.Sprint.CFrame:ToObjectSpace(i_28) * CFrame.new(i_28, v_8, -0.55)
+			v_8 = 0
+			i_28 = -0.3
+			i_28 = arg1.viewModel:GetPivot()
+			i_28 = v_8.Offsets
+			v_8 = arg1.viewModel.Item
+			return var563
+		end
+		if not arg1.viewModel.Item:FindFirstChild(i_28) or not INLINED_17() then
+			i_28 = 0
+			v_8 = -0.15
+			var563 = arg1.weaponOffSet * CFrame.new(i_28, v_8, 0)
+		end
+		arg1.sprintIdleOffset = var563
+		var563 = arg1.clientAnimationTracks.Equip
+		if var563 then
+			var563 = arg1.clientAnimationTracks.Equip:Play
+			var563(0)
+		end
+		var563 = arg1.clientAnimationTracks.Idle
+		if var563 then
+			var563 = arg1.clientAnimationTracks.Idle:Play
+			var563()
+			-- KONSTANTWARNING: GOTO [1729] #1085
+		end
+	else
+		var563 = CFrame.new()
+		arg1.sprintIdleOffset = var563
+	end
+	if arg1.serverAnimationTracks.Equip then
+		arg1.serverAnimationTracks.Equip:Play(0)
+	end
+	if arg1.serverAnimationTracks.Idle then
+		arg1.serverAnimationTracks.Idle:Play()
+	end
+	if arg1.useModuleName == "BuildingPlanDefault" then
+		arg1.player.PlayerGui.BuildingGui.Enabled = true
+	elseif arg1.useModuleName == "UpgradeDefault" then
+		arg1.player.PlayerGui.UpgradeGui.Enabled = true
+	elseif arg1.useModuleName == "BoomboxDefault" then
+		v_8 = arg1.player.PlayerGui
+		i_28 = v_8.MainGui
+		i_28.Fullscreen.Inventory.Radio.Visible = true
+	end
+	module_upvr_5:PlaySoundV2(arg1.WeldedTool.ItemRoot.Sounds.Equip, nil, arg1.SoundsTemp)
+	SoundServiceEvent_upvr:FireServer(arg1.WeldedTool.ItemRoot.Sounds.Equip)
+	arg1.ToolStance = "Idle"
+	local viewModel_upvr_3 = arg1.viewModel
+	task.spawn(function() -- Line 4138
+		--[[ Upvalues[2]:
+			[1]: viewModel_upvr_3 (readonly)
+			[2]: arg1 (readonly)
+		]]
+		task.wait(0.05)
+		if viewModel_upvr_3 == arg1.viewModel then
+			arg1.isEquipped = true
+		end
+	end)
+	-- KONSTANTERROR: [1448] 903. Error Block 266 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [1839] 1150. Error Block 160 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [1839] 1150. Error Block 160 end (CF ANALYSIS FAILED)
+end
+function module_upvr_7.unequip(arg1, arg2, arg3) -- Line 4155
+	--[[ Upvalues[1]:
+		[1]: module_upvr_4 (readonly)
+	]]
+	arg1.isEquipped = false
+	arg1.isAiming = false
+	arg1.character:SetAttribute("isAiming", false)
+	arg1.movementModifier = 0
+	module_upvr_4:SetZoomTarget(1, arg1.Scope, 0.3)
+	arg1:ambientBoostUpdate(0, Color3.new(1, 1, 1), 0.1)
+	arg1:thermalVisionUpdate(0, Color3.new(1, 1, 1), 0.1)
+	local KeybindHints_2 = arg1.mainGui.MainFrame.InteractionFrame.KeybindHints
+	KeybindHints_2.CycleFiremode.Visible = false
+	KeybindHints_2.CycleSights.Visible = false
+	KeybindHints_2.ToggleAttachment.Visible = false
+	KeybindHints_2.Reload.Visible = false
+	if arg1.settings and not arg2 then
+		local var596
+		if arg1.settings.UnequipTime and arg3 then
+			local function INLINED_19() -- Internal function, doesn't exist in bytecode
+				var596 = math.rad(arg1.settings.UnequipTValue)
+				return var596
+			end
+			if not arg1.settings.UnequipTValue or not INLINED_19() then
+				var596 = 0
+			end
+			arg1.EquipTilt.target = var596
+			var596 = arg1.settings.UnequipTime
+			wait(var596)
+			if arg1.viewModel ~= arg1.viewModel then return end
+		end
+	end
+	if arg1.viewModel then
+		arg1.viewModel:Destroy()
+	end
+	local children_14 = workspace.Camera:GetChildren()
+	for i_29 = 1, #children_14 do
+		if children_14[i_29].Name == "ViewModel" then
+			children_14[i_29]:Destroy()
+		end
+	end
+	if arg1.SoundsTemp then
+		arg1.SoundsTemp:Destroy()
+	end
+	arg1.WeldedTool = nil
+	arg1.useModuleName = nil
+	arg1.flashLightActive = false
+	arg1.laserActive = false
+	for i_30, _ in pairs(arg1.Connections) do
+		arg1.Connections[i_30]:Disconnect()
+		arg1.Connections[i_30] = nil
+	end
+	for i_31, _ in pairs(arg1.serverAnimationTracks) do
+		arg1.serverAnimationTracks[i_31]:Stop()
+	end
+	if not arg1.Scope then
+	end
+	arg1.weapon = nil
+end
+function module_upvr_7.sprint(arg1, arg2, arg3) -- Line 4230
+	--[[ Upvalues[1]:
+		[1]: Input_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	arg1.SprintButtonHeld = arg2
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [6] 4. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [6] 4. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [44] 29. Error Block 17 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [44] 29. Error Block 17 end (CF ANALYSIS FAILED)
+end
+function module_upvr_7.changeStance(arg1, arg2, arg3) -- Line 4253
+	--[[ Upvalues[1]:
+		[1]: Input_upvr (readonly)
+	]]
+	-- KONSTANTERROR: [0] 1. Error Block 1 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [0] 1. Error Block 1 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [2] 2. Error Block 2 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [2] 2. Error Block 2 end (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [56] 36. Error Block 12 start (CF ANALYSIS FAILED)
+	-- KONSTANTERROR: [56] 36. Error Block 12 end (CF ANALYSIS FAILED)
+end
+local UpdateLeaning_upvr = game.ReplicatedStorage.Remotes.UpdateLeaning
+function module_upvr_7.changeLean(arg1, arg2, arg3) -- Line 4278
+	--[[ Upvalues[1]:
+		[1]: UpdateLeaning_upvr (readonly)
+	]]
+	if arg2 == 0 and arg1.lean == 0 then
+	else
+		if arg1.rs_Vehicle.CurrentSeat.Value then
+			if arg1.lean == 0 then return end
+		end
+		if arg1.humanoid:GetState() == Enum.HumanoidStateType.Swimming then
+			if arg1.lean == 0 then return end
+		end
+		if arg1.sprinting then
+			if arg1.lean == 0 then return end
+		end
+		if arg2 == arg1.lean then
+		else
+		end
+		arg1.lean = arg2
+		arg1.springs.leanAlpha.Target = Vector3.new(-arg1.lean, 0, 0)
+		if arg1.springs.leanAlpha.Target.X == 1 then
+		elseif arg1.springs.leanAlpha.Target.X == -1 then
+		end
+		UpdateLeaning_upvr:FireServer(false)
+	end
+end
+return module_upvr_7
+(this is game:GetService("ReplicatedStorage").Modules.FPS btw)
